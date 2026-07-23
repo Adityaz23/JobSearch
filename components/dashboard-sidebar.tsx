@@ -1,6 +1,5 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
 import { signout } from '@/lib/actions/auth'
 import { cn } from '@/lib/utils'
 import {
@@ -9,8 +8,6 @@ import {
   FileText,
   ListChecks,
   LogOut,
-  PanelLeft,
-  PanelLeftClose,
   Settings,
   Sparkles,
   User,
@@ -32,10 +29,8 @@ const footerItems = [
 
 export function DashboardSidebar({
   collapsed,
-  onToggle,
 }: {
   collapsed: boolean
-  onToggle: () => void
 }) {
   const pathname = usePathname()
 
@@ -49,7 +44,7 @@ export function DashboardSidebar({
       <div
         className={cn(
           'flex h-14 items-center border-b',
-          collapsed ? 'justify-center gap-1.5' : 'px-3'
+          collapsed ? 'justify-center' : 'px-3'
         )}
       >
         <Link href="/" className="flex items-center gap-2 hover:cursor-pointer">
@@ -62,15 +57,6 @@ export function DashboardSidebar({
             </span>
           )}
         </Link>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          className={cn('shrink-0', !collapsed && 'ml-auto')}
-          onClick={onToggle}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          {collapsed ? <PanelLeft className="size-4" /> : <PanelLeftClose className="size-4" />}
-        </Button>
       </div>
 
       <nav className={cn('flex-1 space-y-1', collapsed ? 'px-2 py-3' : 'p-3')}>
