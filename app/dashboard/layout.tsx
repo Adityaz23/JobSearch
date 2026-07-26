@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { OnboardingDialog } from "@/components/onboarding-dialog";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { PanelLeft, PanelLeftClose } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { checkProfileComplete } from "@/lib/actions/profile";
 
 const pageTitles: Record<string, string> = {
   "/dashboard": "Dashboard",
@@ -24,7 +25,23 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [loading, setLoading] = useState(true);
   const pathname = usePathname();
+
+  useEffect(() => {
+    async function checkOnboarding() {
+      try {
+        const status = await checkProfileComplete();
+        setShowOnboarding(!status.hasResume && !status.hasProfile);
+      } catch {
+        setShowOnboarding(false);
+      } finally {
+        setLoading(false);
+      }
+    }
+    checkOnboarding();
+  }, []);
 
   const pageTitle = pageTitles[pathname] ?? "Dashboard";
 
@@ -49,6 +66,12 @@ export default function DashboardLayout({
         </header>
         <div className="flex-1 overflow-auto">{children}</div>
       </main>
+      {!loading && (
+        <OnboardingDialog
+          open={showOnboarding}
+          onClose={() => setShowOnboarding(false)}
+        />
+      )}
     </div>
   );
 }
